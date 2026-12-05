@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on
 ## [Unreleased]
 
 ### Changed
+- `/v1/countries` and `/v1/stats` read the country list from the `api_published_countries` database function (`supabase/migrations/0002_published_countries.sql`, applied by hand) in one query, instead of paging through every published row, which took 10 to 17 seconds on a cold cache. Until the function exists they fall back to paging, so the response is the same either way.
 - Tournament objects now carry only the columns `tournamentSchema` documents,
   instead of every table column. Undocumented keys such as `description`,
   `venue_name`, `entry_fee` and all organizer contact fields are gone from

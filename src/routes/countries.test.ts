@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createSupabaseMock, type MockResult } from '../test/supabase-mock'
+import { createSupabaseMock, type MockResult, type QueryCall } from '../test/supabase-mock'
 
 let mockResult: MockResult = { data: [], error: null }
+let rpcResult: { data: unknown; error: unknown } | undefined
+let calls: QueryCall[] = []
 
 vi.mock('../lib/supabase', () => ({
   get supabase() {
-    return createSupabaseMock(mockResult)
+    return createSupabaseMock(mockResult, calls, rpcResult)
   },
 }))
 
@@ -13,6 +15,8 @@ import app from '../app'
 
 
 beforeEach(() => {
+  rpcResult = undefined
+  calls = []
   mockResult = {
     data: [
       { country_code: 'IN', country: 'India' },
@@ -24,6 +28,24 @@ beforeEach(() => {
 })
 
 describe('GET /v1/countries', () => {
+  it('uses the api_published_countries database function when it is applied, with no table paging', async () => {
+    rpcResult = { data: [{ country_code: 'GB', country: 'England' }, { country_code: 'AR', country: 'Argentina' }], error: null }
+    const res = await app.request('/v1/countries')
+    expect(res.status).toBe(200)
+    expect((await res.json()).data).toEqual([
+      { country_code: 'AR', country: 'Argentina' },
+      { country_code: 'GB', country: 'England' },
+    ])
+    expect(calls.some((c) => c.method === 'rpc' && c.args[0] === 'api_published_countries')).toBe(true)
+    expect(calls.some((c) => c.method === 'range')).toBe(false)
+  })
+
+  it('falls back to paging the table when the function is missing', async () => {
+    const res = await app.request('/v1/countries')
+    expect(res.status).toBe(200)
+    expect(calls.some((c) => c.method === 'range')).toBe(true)
+  })
+
   it('deduplicates and sorts by country code', async () => {
     const res = await app.request('/v1/countries')
     expect(res.status).toBe(200)

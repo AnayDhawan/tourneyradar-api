@@ -52,8 +52,22 @@ export function createQueryChain(result: MockResult, calls: QueryCall[] = []) {
   return proxy
 }
 
-export function createSupabaseMock(result: MockResult, calls: QueryCall[] = []) {
-  return { from: vi.fn(() => createQueryChain(result, calls)) }
+/**
+ * `rpc` answers a database function call. By default the function is missing (PostgREST's PGRST202), which is what
+ * the live project returns before a migration is applied, so routes take their fallback path unless a test opts in.
+ */
+export function createSupabaseMock(
+  result: MockResult,
+  calls: QueryCall[] = [],
+  rpcResult: { data: unknown; error: unknown } = { data: null, error: { code: 'PGRST202', message: 'function not found' } }
+) {
+  return {
+    from: vi.fn(() => createQueryChain(result, calls)),
+    rpc: vi.fn((name: string) => {
+      calls.push({ method: 'rpc', args: [name] })
+      return Promise.resolve(rpcResult)
+    }),
+  }
 }
 
 export const sampleTournament = {

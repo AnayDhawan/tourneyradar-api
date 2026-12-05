@@ -2,7 +2,7 @@ import { OpenAPIHono, createRoute } from '@hono/zod-openapi'
 import { supabase } from '../lib/supabase'
 import { errorSchema, singleResponseSchema, statsSchema } from '../schemas'
 import { CACHE_CONTROL, etagFor } from '../lib/cache'
-import { selectAllPages } from '../lib/paged'
+import { publishedCountries } from '../lib/countries'
 
 const stats = new OpenAPIHono()
 
@@ -44,19 +44,8 @@ stats.openapi(statsRoute, async (c) => {
       .eq('status', 'published')
       .gte('date', today),
 
-    // Just the one column PostgREST can dedupe cheaply. There is no
-    // SELECT DISTINCT over PostgREST without a database function, so the
-    // set dedup happens here rather than pulling every column. Paged,
-    // because one select stops at 1000 rows (issue #33).
-    selectAllPages<{ country_code: string | null }>((from, to) =>
-      supabase
-        .from('tournaments')
-        .select('country_code')
-        .eq('status', 'published')
-        .not('country_code', 'is', null)
-        .order('id', { ascending: true })
-        .range(from, to)
-    ),
+    // One row per country from the database function, or paged when it is not applied yet (lib/countries.ts).
+    publishedCountries(),
 
     Promise.all(
       TOURNAMENT_CATEGORIES.map((category) =>
