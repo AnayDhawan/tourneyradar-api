@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on
 ## [Unreleased]
 
 ### Changed
+- `time_control`, `rounds`, `organizer_name` and `source_url` are documented as nullable in the OpenAPI schema and in the TypeScript client, matching the data: 2,535 published rows have no organizer today, and rows from the English Chess Federation calendar and organizer submissions carry no time control, round count or source URL. `source` documents its three values (`chess-results`, `ecf`, `organizer-submission`).
 - `/v1/countries` and `/v1/stats` read the country list from the `api_published_countries` database function (`supabase/migrations/0002_published_countries.sql`, applied by hand) in one query, instead of paging through every published row, which took 10 to 17 seconds on a cold cache. Until the function exists they fall back to paging, so the response is the same either way.
 - Tournament objects now carry only the columns `tournamentSchema` documents,
   instead of every table column. Undocumented keys such as `description`,

@@ -232,4 +232,10 @@ describe('tournament columns (issue #34)', () => {
   it('documents category as nullable', () => {
     expect(tournamentSchema.shape.category.safeParse(null).success).toBe(true)
   })
+
+  // Rows from the ECF calendar and organizer submissions carry no time control, round count or source URL, and
+  // 2,535 scraped rows had no organizer on 2026-12-05.
+  it.each(['time_control', 'rounds', 'organizer_name', 'source_url'] as const)('documents %s as nullable', (field) => {
+    expect(tournamentSchema.shape[field].safeParse(null).success).toBe(true)
+  })
 })
