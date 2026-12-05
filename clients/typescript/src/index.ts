@@ -26,16 +26,17 @@ export type Tournament = {
   date: string;
   end_date?: string;
   fide_rated: boolean;
-  time_control?: string;
-  rounds?: number;
-  organizer_name?: string;
+  time_control?: string | null;
+  rounds?: number | null;
+  organizer_name?: string | null;
   registration_link?: string | null;
-  source_url?: string;
+  source_url?: string | null;
   status: string;
   format?: string | null;
   min_rating?: number | null;
   max_rating?: number | null;
   external_link?: string | null;
+  /** 'chess-results', 'ecf' (English Chess Federation calendar) or 'organizer-submission' (moderator-approved). */
   source?: string | null;
   scraped_at?: string | null;
 };

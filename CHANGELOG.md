@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on
 ## [Unreleased]
 
 ### Changed
+- `time_control`, `rounds`, `organizer_name` and `source_url` are documented as nullable in the OpenAPI schema and in the TypeScript client, matching the data: 2,535 published rows have no organizer today, and rows from the English Chess Federation calendar and organizer submissions carry no time control, round count or source URL. `source` documents its three values (`chess-results`, `ecf`, `organizer-submission`).
 - Tournament objects now carry only the columns `tournamentSchema` documents,
   instead of every table column. Undocumented keys such as `description`,
   `venue_name`, `entry_fee` and all organizer contact fields are gone from

@@ -35,17 +35,25 @@ export const tournamentSchema = z
     date: z.string().openapi({ example: '2026-06-01' }),
     end_date: z.string().optional().openapi({ example: '2026-06-07' }),
     fide_rated: z.boolean().openapi({ example: true }),
-    time_control: z.string().optional().openapi({ example: '90+30' }),
-    rounds: z.number().optional().openapi({ example: 9 }),
-    organizer_name: z.string().optional().openapi({ example: 'Chennai Chess Association' }),
+    time_control: z.string().nullable().optional().openapi({ example: '90+30' }),
+    rounds: z.number().nullable().optional().openapi({ example: 9 }),
+    organizer_name: z.string().nullable().optional().openapi({ example: 'Chennai Chess Association' }),
     registration_link: z.string().nullable().optional(),
-    source_url: z.string().optional().openapi({ example: 'https://chess-results.com/tnr1371843.aspx' }),
+    source_url: z.string().nullable().optional().openapi({ example: 'https://chess-results.com/tnr1371843.aspx' }),
     status: z.string().openapi({ example: 'published' }),
     format: z.string().nullable().optional().openapi({ example: 'Swiss' }),
     min_rating: z.number().nullable().optional().openapi({ example: 1400 }),
     max_rating: z.number().nullable().optional().openapi({ example: 2200 }),
     external_link: z.string().nullable().optional(),
-    source: z.string().nullable().optional().openapi({ example: 'chess-results' }),
+    source: z
+      .string()
+      .nullable()
+      .optional()
+      .openapi({
+        example: 'chess-results',
+        description:
+          "Where the row came from: 'chess-results', 'ecf' (the English Chess Federation calendar) or 'organizer-submission' (sent in by the organizer and approved by a moderator).",
+      }),
     scraped_at: z.string().nullable().optional().openapi({ example: '2026-10-25T03:12:00Z' }),
   })
   .openapi('Tournament')
