@@ -74,3 +74,44 @@ describe('app shell', () => {
     expect(body.openapi).toBe('/openapi.json')
   })
 })
+
+describe('CORS', () => {
+  it('allows auth, API key, and conditional request headers in preflight', async () => {
+    const res = await app.request('/v1/stats', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://example.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'x-api-key,authorization,if-none-match',
+      },
+    })
+
+    expect(res.status).toBe(204)
+    const allowed = (res.headers.get('Access-Control-Allow-Headers') ?? '')
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+    expect(allowed).toEqual(
+      expect.arrayContaining(['content-type', 'authorization', 'x-api-key', 'if-none-match'])
+    )
+  })
+
+  it('exposes ETag and rate-limit response headers on GET', async () => {
+    const res = await app.request('/v1/stats', {
+      headers: { Origin: 'https://example.com' },
+    })
+
+    expect(res.status).toBe(200)
+    const exposed = (res.headers.get('Access-Control-Expose-Headers') ?? '')
+      .split(',')
+      .map((h) => h.trim())
+    expect(exposed).toEqual(
+      expect.arrayContaining([
+        'ETag',
+        'Retry-After',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-RateLimit-Tier',
+      ])
+    )
+  })
+})
