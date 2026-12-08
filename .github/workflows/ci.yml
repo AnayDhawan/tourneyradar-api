@@ -23,3 +23,14 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+  lint:
+    # The lint preset needs Node 22.18 or later, so it runs apart from the build job.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
