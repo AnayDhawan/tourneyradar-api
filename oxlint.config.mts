@@ -32,7 +32,6 @@ export default defineConfig({
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     // Temporary: fixed rule by rule in the commits that follow.
-    'prefer-const': 'off',
     'typescript/no-floating-promises': 'off',
   },
   overrides: [

@@ -46,7 +46,7 @@ search.openapi(searchRoute, async (c) => {
   const safeQ = q.replace(/[(),]/g, '')
   const searchPattern = `%${safeQ}%`
 
-  let query = supabase
+  const query = supabase
     .from('tournaments')
     .select(TOURNAMENT_COLUMNS, { count: 'exact' })
     .eq('status', 'published')
