@@ -31,16 +31,5 @@ export default defineConfig({
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
-    // Temporary: fixed rule by rule in the commits that follow.
-    'typescript/no-floating-promises': 'off',
   },
-  overrides: [
-    // The preset turns these back on per file type, so they are switched off again here.
-    {
-      files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-      rules: {
-        'typescript/no-floating-promises': 'off',
-      },
-    },
-  ],
 });
