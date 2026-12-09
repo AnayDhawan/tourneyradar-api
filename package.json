@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.typecheck.json"
+    "typecheck": "tsc -p tsconfig.typecheck.json",
+    "lint": "oxlint ."
   },
   "repository": {
     "type": "git",
@@ -35,7 +36,10 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",
+    "@cloudflare/oxlint-config": "^0.2.0",
     "@types/node": "^25.6.0",
+    "oxlint": "^1.97.0",
+    "tsrs": "7.1.0-rc.1",
     "tsx": "^4.21.0",
     "typescript": "^6.0.3",
     "vitest": "^3.2.7"
