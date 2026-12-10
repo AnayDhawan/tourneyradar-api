@@ -35,10 +35,14 @@ Returns a paginated list of chess tournaments.
 | `category` | string | `Classical`, `Rapid`, or `Blitz` |
 | `upcoming` | boolean | `true` to return only future tournaments; `false` or omitted skips this filter |
 | `fide_rated` | boolean | `true` for FIDE rated tournaments, `false` for non-FIDE tournaments; omitted for both |
+| `date_from` | date | Earliest start date, inclusive (`YYYY-MM-DD`) |
+| `date_to` | date | Latest start date, inclusive (`YYYY-MM-DD`) |
 | `limit` | number | Results per page (1–100, default 50) |
 | `page` | number | Page number (default 1) |
 
 `upcoming` and `fide_rated` accept a single lowercase `true` or `false`.
+Dates must be valid calendar dates. `date_from` must be on or before `date_to`.
+When `upcoming=true`, the later of today's UTC date and `date_from` sets the earliest start date.
 Other values, empty values, and repeated parameters return 400.
 
 **Example:**

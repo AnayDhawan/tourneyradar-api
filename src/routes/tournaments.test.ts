@@ -134,6 +134,42 @@ describe('GET /v1/tournaments', () => {
     expect(res.status).toBe(400)
   })
 
+  it.each([
+    'date_from=2027-02-29',
+    'date_to=2027-13-01',
+    'date_from=2027-03-02&date_to=2027-03-01',
+  ])('rejects invalid date bounds before querying (%s)', async (query) => {
+    const res = await app.request(`/v1/tournaments?${query}`)
+    expect(res.status).toBe(400)
+    expect(queryCalls).toEqual([])
+  })
+
+  it('includes tournaments on an equal start and end date', async () => {
+    const res = await app.request('/v1/tournaments?date_from=2027-03-01&date_to=2027-03-01')
+    expect(res.status).toBe(200)
+    expect(queryCalls.filter(({ method }) => method === 'gte' || method === 'lte')).toEqual([
+      { method: 'gte', args: ['date', '2027-03-01'] },
+      { method: 'lte', args: ['date', '2027-03-01'] },
+    ])
+  })
+
+  it.each([
+    ['2027-03-01', '2027-03-15'],
+    ['2027-03-20', '2027-03-20'],
+  ])('uses the later date when upcoming=true and date_from=%s', async (from, earliest) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2027-03-15T12:00:00Z'))
+    try {
+      const res = await app.request(`/v1/tournaments?upcoming=true&date_from=${from}`)
+      expect(res.status).toBe(200)
+      expect(queryCalls.filter(({ method }) => method === 'gte')).toEqual([
+        { method: 'gte', args: ['date', earliest] },
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('rejects limit above the maximum', async () => {
     const res = await app.request('/v1/tournaments?limit=1001')
     expect(res.status).toBe(400)

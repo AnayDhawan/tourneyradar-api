@@ -19,6 +19,8 @@ All notable changes to this project are documented here. Format based on
   ([#34](https://github.com/AnayDhawan/tourneyradar-api/issues/34)).
 
 ### Fixed
+- `/v1/tournaments` returns 400 for invalid calendar dates and reversed date ranges.
+  When `upcoming=true`, the later start bound applies.
 - `/v1/countries` and `/v1/stats` reported 70 countries because each read one
   select, which PostgREST caps at 1000 of the ~18,000 rows. Both now page
   through the table ([#33](https://github.com/AnayDhawan/tourneyradar-api/issues/33)).

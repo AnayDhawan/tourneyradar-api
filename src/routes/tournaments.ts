@@ -5,8 +5,6 @@ import { CACHE_CONTROL, etagFor } from '../lib/cache'
 
 const tournaments = new OpenAPIHono()
 
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/
-
 // Parse query strings explicitly while keeping the OpenAPI schema boolean.
 const booleanQuerySchema = z.preprocess((value) => {
   if (value === 'true') return true
@@ -19,11 +17,14 @@ const listQuerySchema = z.object({
   category: z.enum(['Classical', 'Rapid', 'Blitz']).optional().openapi({ example: 'Classical' }),
   upcoming: booleanQuerySchema.optional().openapi({ example: true }),
   fide_rated: booleanQuerySchema.optional().openapi({ example: true }),
-  date_from: z.string().regex(ISO_DATE_REGEX, 'date_from must be an ISO date (YYYY-MM-DD)').optional().openapi({ example: '2026-01-01' }),
-  date_to: z.string().regex(ISO_DATE_REGEX, 'date_to must be an ISO date (YYYY-MM-DD)').optional().openapi({ example: '2026-12-31' }),
+  date_from: z.iso.date().optional().openapi({ example: '2026-01-01', description: 'Earliest start date, inclusive' }),
+  date_to: z.iso.date().optional().openapi({ example: '2026-12-31', description: 'Latest start date, inclusive' }),
   organizer: z.string().min(1).optional().openapi({ example: 'Chess Association' }),
   limit: z.coerce.number().min(1).max(1000).default(50).openapi({ example: 50 }),
   page: z.coerce.number().min(1).default(1).openapi({ example: 1 }),
+}).refine(({ date_from, date_to }) => !date_from || !date_to || date_from <= date_to, {
+  message: 'date_to must be on or after date_from',
+  path: ['date_to'],
 })
 
 const listRoute = createRoute({
@@ -66,8 +67,12 @@ tournaments.openapi(listRoute, async (c) => {
   if (country) query = query.eq('country_code', country)
   if (category) query = query.eq('category', category)
   if (fide_rated !== undefined) query = query.eq('fide_rated', fide_rated)
-  if (upcoming) query = query.gte('date', new Date().toISOString().split('T')[0])
-  if (date_from) query = query.gte('date', date_from)
+  let earliestDate = date_from
+  if (upcoming) {
+    const today = new Date().toISOString().slice(0, 10)
+    if (!earliestDate || today > earliestDate) earliestDate = today
+  }
+  if (earliestDate) query = query.gte('date', earliestDate)
   if (date_to) query = query.lte('date', date_to)
   if (organizer) query = query.ilike('organizer_name', `%${organizer}%`)
 
